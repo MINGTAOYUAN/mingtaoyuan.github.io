@@ -2,6 +2,12 @@
 (async function(){
  const $=id=>document.getElementById(id),endpoint='https://mingtao-ai-backend.vercel.app';
  let data,hits=[],currentQuestion='',controller=null,version=0,available=true,availabilityMessage='Checking AI availability…';
+ function scrollToResult(id){
+  const target=$(id);if(!target||target.hidden)return;
+  const nav=document.querySelector('body > header.nav'),style=nav&&getComputedStyle(nav);
+  const offset=style&&['fixed','sticky'].includes(style.position)?nav.getBoundingClientRect().height:0;
+  window.scrollTo({top:Math.max(0,window.scrollY+target.getBoundingClientRect().top-offset-20),behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+ }
  function clearGenerated(){version++;if(controller)controller.abort();controller=null;$('generated-answer').hidden=true;$('generate-button').disabled=true;}
  function paragraph(host,text,cls){const p=document.createElement('p');p.textContent=text;if(cls)p.className=cls;host.append(p);return p;}
  function showSources(host,entry){
@@ -24,8 +30,8 @@
   $('generate-button').disabled=!available||!hits.length;
  }
  $('engineering-question').addEventListener('input',()=>{clearGenerated();$('ai-status').textContent='Search again to update the evidence for your edited question.';});
- $('knowledge-form').addEventListener('submit',e=>{e.preventDefault();if(data){runSearch();$('ai-status').textContent=availabilityMessage;}});
- for(const b of document.querySelectorAll('[data-question]'))b.addEventListener('click',()=>{$('engineering-question').value=b.dataset.question;$('knowledge-form').requestSubmit();});
+ $('knowledge-form').addEventListener('submit',e=>{e.preventDefault();if(data){runSearch();$('ai-status').textContent=availabilityMessage;if(hits.length)scrollToResult('evidence-section');}});
+ for(const b of document.querySelectorAll('[data-question]'))b.addEventListener('click',()=>{$('engineering-question').value=b.dataset.question;if(data){runSearch();$('ai-status').textContent=availabilityMessage;}});
  $('generate-button').addEventListener('click',async()=>{
   if(controller||!available||!hits.length||currentQuestion!==$('engineering-question').value.trim())return;
   clearGenerated();const v=version;controller=new AbortController();$('ai-status').textContent='Connecting the retrieved principles…';
@@ -40,7 +46,7 @@
    const host=$('generated-explanation');host.replaceChildren();
    for(const p of g.explanation){paragraph(host,p.text);const refs=paragraph(host,'Based on: ','small');for(const id of [...new Set(p.evidence_ids)]){const a=document.createElement('a');a.href='#note-'+id;a.textContent=id;refs.append(a,document.createTextNode(' '));}}
    $('generated-reasoning').textContent=g.reasoning;$('generated-unknowns').textContent=g.unknowns;$('generated-answer').hidden=false;
-   $('ai-status').textContent='AI explanation ready. Citation IDs were checked; accuracy still needs your judgment.';
+   $('ai-status').textContent='AI explanation ready. Citation IDs were checked; accuracy still needs your judgment.';scrollToResult('generated-answer');
   }catch(error){if(v!==version)return;$('ai-status').textContent=error.name==='TimeoutError'?'AI request timed out. Please try again later.':error.name==='TypeError'?'Could not reach the AI server from this browser or network. Try another connection or browser.':error.message;}
   finally{if(v===version){controller=null;$('generate-button').disabled=!available;}}
  });
