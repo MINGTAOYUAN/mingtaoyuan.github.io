@@ -55,8 +55,6 @@ async def ask_knowledge(request:Request):
     question=payload['question'].strip()
     if not 1<=len(question)<=1000: raise HTTPException(422,'Question must be 1–1000 characters.')
     result=evidence(question)
-    if not result['matches']:
-        return {**result,'mode':'no_match','generated':None,'message':'No supporting entry found. Try another engineering question.'}
     await authorize(request)
     from openai import AsyncOpenAI
     try:
