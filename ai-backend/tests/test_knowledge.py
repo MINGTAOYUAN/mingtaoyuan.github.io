@@ -20,10 +20,15 @@ class KnowledgeTest(unittest.TestCase):
   self.assertEqual(TestClient(deployed_app).get('/').json()['health'],'/api/health')
   self.assertEqual(TestClient(deployed_app).get('/api/health').json()['knowledge_version'],DATA['version'])
   self.assertEqual(TestClient(deployed_app).get('/api/health').headers['cache-control'],'no-store')
- def test_no_match_never_calls_ai(self):
-  with patch('api.index.authorize',new_callable=AsyncMock) as auth:
-   r=self.client.post('/api/knowledge/ask',json={'question':'What is the capital of France?'})
-  self.assertEqual(r.status_code,200);self.assertEqual(r.json()['mode'],'no_match');auth.assert_not_called()
+ def test_no_match_uses_quota_and_general_knowledge(self):
+  question='Which season for a same car on same track is faster? summer or winter?'
+  self.assertNotIn('auto-e2-2',[h['entry']['id'] for h in evidence(question)['matches']])
+  response=type('Response',(),{'output_text':json.dumps({'explanation':[{'text':'Tire grip depends on temperature.','evidence_ids':[]}],'reasoning':'A hypothesis.','unknowns':'No measured data.','direct_answer':'It depends.','next_test':'Compare controlled laps.'})})()
+  fake=type('FakeClient',(),{'responses':type('Responses',(),{'create':AsyncMock(return_value=response)})()})()
+  with patch('api.index.authorize',new_callable=AsyncMock) as auth,patch('openai.AsyncOpenAI',return_value=fake):
+   r=self.client.post('/api/knowledge/ask',json={'question':'Explain the Otto cycle.'})
+  self.assertEqual(r.status_code,200);self.assertEqual(r.json()['mode'],'generated');auth.assert_awaited_once()
+  self.assertEqual(r.json()['generated']['explanation'][0]['evidence_ids'],[])
  def test_body_validation(self):
   for body in [[],{'question':4},{'question':' '},{'question':'a'*1001},{'question':'braking','notes':['forged']}]:
    self.assertEqual(self.client.post('/api/knowledge/ask',json=body).status_code,422)
@@ -37,13 +42,13 @@ class KnowledgeTest(unittest.TestCase):
   os.environ['LAB_PUBLIC_AI']='false';os.environ['LAB_ACCESS_TOKEN']='pilot-only'
   self.assertEqual(self.client.post('/api/knowledge/ask',json={'question':'thermal runaway'}).status_code,403)
  def test_citation_validation(self):
-  valid={'explanation':[{'text':'A principle.','evidence_ids':['auto-e3-0']}],'reasoning':'An inference.','unknowns':'No measured pack data.'}
+  valid={'explanation':[{'text':'A principle.','evidence_ids':['auto-e3-0']}],'reasoning':'An inference.','unknowns':'No measured pack data.','direct_answer':'Answer.','next_test':'Test.'}
   self.assertEqual(validate_answer(json.dumps(valid),{'auto-e3-0'}),valid)
-  for ids in [[],['forged'],[4]]:
+  for ids in [['forged'],[4]]:
    valid['explanation'][0]['evidence_ids']=ids
    with self.assertRaises(ValueError):validate_answer(json.dumps(valid),{'auto-e3-0'})
  def test_generation_payload_and_safe_failure(self):
-  response=type('Response',(),{'output_text':json.dumps({'explanation':[{'text':'Heat can accelerate reactions.','evidence_ids':['auto-e3-0']}],'reasoning':'This is a general inference.','unknowns':'No pack-specific conclusion.'})})()
+  response=type('Response',(),{'output_text':json.dumps({'explanation':[{'text':'Heat can accelerate reactions.','evidence_ids':['auto-e3-0']}],'reasoning':'This is a general inference.','unknowns':'No pack-specific conclusion.','direct_answer':'Answer.','next_test':'Test.'})})()
   ask=AsyncMock(return_value=response)
   fake=type('FakeClient',(),{'responses':type('Responses',(),{'create':ask})()})()
   with patch('api.index.authorize',new_callable=AsyncMock),patch('openai.AsyncOpenAI',return_value=fake):
@@ -53,7 +58,7 @@ class KnowledgeTest(unittest.TestCase):
    self.assertFalse(args['store']);self.assertEqual(args['max_output_tokens'],1200)
    self.assertEqual(set(json.loads(args['input'])),{'question','notes'})
    self.assertNotIn('fake-test-only',args['input']);self.assertNotIn('tools',args)
-   response.output_text=json.dumps({'explanation':[{'text':'Forged','evidence_ids':['not-retrieved']}],'reasoning':'x','unknowns':'x'})
+   response.output_text=json.dumps({'explanation':[{'text':'Forged','evidence_ids':['not-retrieved']}],'reasoning':'x','unknowns':'x','direct_answer':'x','next_test':'x'})
    failed=self.client.post('/api/knowledge/ask',json={'question':'thermal runaway'})
    self.assertEqual(failed.status_code,502);self.assertNotIn('Forged',failed.text)
  def test_retrieval_and_sources(self):
