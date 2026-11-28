@@ -5,7 +5,7 @@
  function words(text){return [...new Set((text.toLowerCase().match(/[a-z0-9]+/g)||[]).filter(w=>w.length>2&&!stop.has(w)))];}
  function search(data,question){
   const q=question.toLowerCase().trim(),tokens=words(q);
-  return data.entries.filter(e=>e.status==='included').map(e=>{
+  return data.entries.filter(e=>e.status==='included'&&(e.id!=='auto-e2-2'||/\b(ev|electric|battery|batteries|range|bev)\b|电动|电池|续航/.test(q))).map(e=>{
    const title=words(e.question),body=words(e.answer+' '+e.limits);
    const aliases=e.aliases.filter(a=>/[\u3400-\u9fff]/.test(a)?q.includes(a):(' '+q.replace(/[^a-z0-9]+/g,' ')+' ').includes(' '+a+' '));
    const matched=tokens.filter(w=>title.includes(w)||body.includes(w));
