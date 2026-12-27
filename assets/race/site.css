@@ -149,3 +149,7 @@
 .photography-tile{overflow:hidden}
 .photography-tile-preview{display:block;width:calc(100% + 80px);max-width:none;height:auto;margin:-40px -40px 28px}
 @media(max-width:750px){.campus-photo-grid{gap:8px}.campus-photo-grid figcaption{font-size:.72rem;padding-top:8px}.campus-collection{padding-bottom:30px}}
+
+/* A second campus row follows daylight, dusk and falling snow at night. */
+.campus-row-title{font:500 clamp(1.4rem,2.6vw,2rem)/1.2 "Space Grotesk",sans-serif;letter-spacing:-.035em;margin:38px 0 20px}
+.campus-photo-grid-winter{grid-template-columns:minmax(0,1.3336fr) minmax(0,1.3336fr) minmax(0,.7499fr)}
