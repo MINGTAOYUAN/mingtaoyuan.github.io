@@ -132,3 +132,17 @@
 .process-grid h3{font:600 1.4rem/1.2 'Space Grotesk',sans-serif;margin:0 0 18px}
 .process-grid p{color:#cbd1ce;margin-bottom:0}
 @media(max-width:750px){.process-grid{grid-template-columns:1fr}.project-process{padding-top:65px;padding-bottom:65px}.content-details{padding:18px}}
+
+/* Campus photographs retain their original landscape and portrait proportions. */
+.campus-collection{padding-bottom:40px;border-bottom:1px solid var(--rule);scroll-margin-top:30px}
+.campus-collection .collection-head{padding-top:0}
+.campus-photo-grid{display:grid;grid-template-columns:minmax(0,16fr) minmax(0,9fr);gap:24px;align-items:start}
+.campus-photo-grid figure{margin:0;min-width:0}
+.campus-photo-grid a{display:block;cursor:zoom-in}
+.campus-photo-grid a:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
+.campus-photo-grid img{display:block;width:100%;height:auto}
+.campus-photo-grid figcaption{padding-top:12px;color:var(--muted);font-size:.88rem}
+.campus-view-note{margin:18px 0 0;color:var(--muted);font-size:.8rem}
+.photography-tile{overflow:hidden}
+.photography-tile-preview{display:block;width:calc(100% + 80px);max-width:none;height:auto;margin:-40px -40px 28px}
+@media(max-width:750px){.campus-photo-grid{grid-template-columns:minmax(0,1fr);gap:30px}.campus-photo-grid figcaption{font-size:.82rem}.campus-collection{padding-bottom:30px}}
