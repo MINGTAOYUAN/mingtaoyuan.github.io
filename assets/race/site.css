@@ -136,11 +136,11 @@
 /* Campus photographs retain their original landscape and portrait proportions. */
 .campus-collection{padding-bottom:40px;border-bottom:1px solid var(--rule);scroll-margin-top:30px}
 .campus-collection .collection-head{padding-top:0}
-.campus-photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
+.campus-photo-grid{display:grid;grid-template-columns:minmax(0,1.4275fr) minmax(0,.5933fr) minmax(0,.667fr);gap:12px;align-items:start}
 .campus-photo-grid figure{margin:0;min-width:0}
 .campus-photo-grid a{display:block;cursor:zoom-in}
 .campus-photo-grid a:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
-.campus-photo-grid img{display:block;width:100%;height:clamp(100px,24vw,300px);object-fit:contain;background:#101414}
+.campus-photo-grid img{display:block;width:100%;height:auto}
 .campus-photo-grid figcaption{padding-top:12px;color:var(--muted);font-size:.88rem;line-height:1.6}
 .campus-photo-grid figcaption strong{display:block;color:var(--ink);font-weight:600;margin-bottom:4px}
 .campus-photo-grid figcaption span{display:block;max-width:720px}
@@ -148,4 +148,4 @@
 .campus-view-note{margin:18px 0 0;color:var(--muted);font-size:.8rem}
 .photography-tile{overflow:hidden}
 .photography-tile-preview{display:block;width:calc(100% + 80px);max-width:none;height:auto;margin:-40px -40px 28px}
-@media(max-width:750px){.campus-photo-grid{gap:10px}.campus-photo-grid figcaption{font-size:.72rem;padding-top:8px}.campus-collection{padding-bottom:30px}}
+@media(max-width:750px){.campus-photo-grid{gap:8px}.campus-photo-grid figcaption{font-size:.72rem;padding-top:8px}.campus-collection{padding-bottom:30px}}
